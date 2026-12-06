@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("gestion-academica")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0fc099c9011e1cbab437ab9f62c428a09ab96fcd")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+26fb244e732c3fd90788a3b01cd321cf81f06400")]
 [assembly: System.Reflection.AssemblyProductAttribute("gestion-academica")]
 [assembly: System.Reflection.AssemblyTitleAttribute("gestion-academica")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
