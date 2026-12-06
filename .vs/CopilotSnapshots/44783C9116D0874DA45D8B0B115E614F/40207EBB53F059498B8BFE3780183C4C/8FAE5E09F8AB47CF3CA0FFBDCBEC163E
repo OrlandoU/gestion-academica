@@ -1,0 +1,89 @@
+﻿@page
+@model gestion_academica.Pages.Secciones.IndexModel
+@{
+    ViewData["Title"] = "Secciones";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Secciones</h1>
+    <a class="btn btn-outline-secondary" asp-page="/Periodos/Index">Cambiar periodo</a>
+</div>
+
+<form method="get" class="row g-2 mb-4">
+    <div class="col-md-5">
+        <label asp-for="PeriodoId" class="form-label">Periodo</label>
+        <select asp-for="PeriodoId" class="form-select" onchange="this.form.submit()">
+            @foreach (var periodo in Model.Periodos)
+            {
+                <option value="@periodo.IdPeriodo">@periodo.Nombre (@periodo.Estado)</option>
+            }
+        </select>
+    </div>
+</form>
+
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+@if (Model.PeriodoSeleccionado is not null)
+{
+    <form method="post" asp-page-handler="Guardar" class="card card-body mb-4">
+        <h5>@(Model.Input.IdSeccion == 0 ? "Nueva sección" : "Editar sección")</h5>
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="PeriodoId" />
+        <input type="hidden" asp-for="Input.IdSeccion" />
+        <div class="row g-3">
+            <div class="col-md-5">
+                <label asp-for="Input.IdAsignatura" class="form-label">Asignatura</label>
+                <select asp-for="Input.IdAsignatura" class="form-select" required>
+                    <option value="">Seleccione</option>
+                    @foreach (var asignatura in Model.Asignaturas)
+                    {
+                        <option value="@asignatura.IdAsignatura">@asignatura.Codigo - @asignatura.Nombre</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="Input.CodigoSeccion" class="form-label">Código</label>
+                <input asp-for="Input.CodigoSeccion" class="form-control" maxlength="10" required />
+            </div>
+            <div class="col-md-2">
+                <label asp-for="Input.Cupo" class="form-label">Cupo</label>
+                <input asp-for="Input.Cupo" type="number" min="1" class="form-control" required />
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button class="btn btn-primary w-100">Guardar</button>
+            </div>
+        </div>
+    </form>
+
+    <h5>@Model.PeriodoSeleccionado.Nombre</h5>
+    <table class="table table-striped align-middle">
+        <thead><tr><th>Asignatura</th><th>Código</th><th>Cupo</th><th>Estado</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var seccion in Model.Secciones)
+        {
+            <tr>
+                <td>@seccion.Asignatura.Nombre</td>
+                <td>@seccion.CodigoSeccion</td>
+                <td>@seccion.Cupo</td>
+                <td>@seccion.Estado</td>
+                <td class="text-end">
+                    <a class="btn btn-sm btn-outline-primary" asp-page="/Secciones/Index"
+                       asp-route-periodoId="@Model.PeriodoId" asp-route-editarId="@seccion.IdSeccion">Editar</a>
+                    <form method="post" asp-page-handler="Eliminar" class="d-inline">
+                        <input type="hidden" name="id" value="@seccion.IdSeccion" />
+                        <input type="hidden" name="periodoId" value="@Model.PeriodoId" />
+                        <button class="btn btn-sm btn-outline-danger" onclick="return confirm('¿Eliminar esta sección?')">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+else
+{
+    <div class="alert alert-info">Primero crea un periodo académico.</div>
+}

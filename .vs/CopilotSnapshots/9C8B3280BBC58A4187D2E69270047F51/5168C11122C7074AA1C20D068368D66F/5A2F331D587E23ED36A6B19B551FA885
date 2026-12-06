@@ -1,0 +1,21 @@
+﻿using gestion_academica.Models;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace gestion_academica.Data.Configurations;
+
+public class PeriodoAcademicoConfiguration : IEntityTypeConfiguration<PeriodoAcademico>
+{
+    public void Configure(EntityTypeBuilder<PeriodoAcademico> builder)
+    {
+        builder.ToTable("PeriodoAcademico");
+        builder.HasCheckConstraint("CK_Periodo_Fechas", "[FechaFin] > [FechaInicio]");
+        builder.HasCheckConstraint("CK_Periodo_Estado", "[Estado] IN ('Planificacion', 'Activo', 'Finalizado')");
+        builder.HasKey(x => x.IdPeriodo);
+
+        builder.Property(x => x.Nombre).HasMaxLength(100).IsUnicode(false).IsRequired();
+        builder.Property(x => x.FechaInicio).HasColumnType("date").IsRequired();
+        builder.Property(x => x.FechaFin).HasColumnType("date").IsRequired();
+        builder.Property(x => x.Estado).HasMaxLength(30).IsUnicode(false).HasDefaultValue("Planificacion").IsRequired();
+    }
+}

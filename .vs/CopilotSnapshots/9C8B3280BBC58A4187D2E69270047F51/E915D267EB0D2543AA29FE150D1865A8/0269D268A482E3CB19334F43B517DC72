@@ -1,0 +1,7 @@
+﻿using Microsoft.AspNetCore.Mvc.RazorPages;
+
+namespace gestion_academica.Pages;
+
+public class IndexModel : PageModel
+{
+}

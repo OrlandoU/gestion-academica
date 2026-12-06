@@ -1,0 +1,108 @@
+﻿@page
+@model gestion_academica.Pages.Asignaciones.IndexModel
+@{
+    ViewData["Title"] = "Asignaciones";
+}
+
+<h1 class="mb-4">Asignaciones</h1>
+
+<form method="get" class="row g-2 mb-4">
+    <div class="col-md-5">
+        <label asp-for="PeriodoId" class="form-label">Periodo</label>
+        <select asp-for="PeriodoId" class="form-select" onchange="this.form.submit()">
+            @foreach (var periodo in Model.Periodos)
+            {
+                <option value="@periodo.IdPeriodo">@periodo.Nombre (@periodo.Estado)</option>
+            }
+        </select>
+    </div>
+</form>
+
+@if (Model.PeriodoSeleccionado is not null)
+{
+    <form method="post" asp-page-handler="Guardar" class="card card-body mb-4">
+        <h5>@(Model.Input.IdAsignacion == 0 ? "Nueva asignación" : "Editar asignación")</h5>
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <input type="hidden" asp-for="PeriodoId" />
+        <input type="hidden" asp-for="Input.IdAsignacion" />
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="Input.IdSeccion" class="form-label">Sección</label>
+                <select asp-for="Input.IdSeccion" class="form-select" required>
+                    <option value="">Seleccione</option>
+                    @foreach (var seccion in Model.Secciones)
+                    {
+                        <option value="@seccion.IdSeccion">@seccion.Asignatura.Nombre - @seccion.CodigoSeccion</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="Input.IdDocente" class="form-label">Docente</label>
+                <select asp-for="Input.IdDocente" class="form-select" required>
+                    <option value="">Seleccione</option>
+                    @foreach (var docente in Model.Docentes)
+                    {
+                        <option value="@docente.IdDocente">@docente.Nombre</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="Input.IdAula" class="form-label">Aula</label>
+                <select asp-for="Input.IdAula" class="form-select" required>
+                    <option value="">Seleccione</option>
+                    @foreach (var aula in Model.Aulas)
+                    {
+                        <option value="@aula.IdAula">@aula.Codigo - @aula.Nombre</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label asp-for="Input.HoraInicio" class="form-label">Hora inicio</label>
+                <input asp-for="Input.HoraInicio" type="time" class="form-control" required />
+            </div>
+            <div class="col-md-3">
+                <label asp-for="Input.HoraFin" class="form-label">Hora fin</label>
+                <input asp-for="Input.HoraFin" type="time" class="form-control" required />
+            </div>
+            <div class="col-md-6 d-flex align-items-end gap-3 flex-wrap">
+                @foreach (var dia in new[] { ("Lunes", "Lunes"), ("Martes", "Martes"), ("Miércoles", "Miercoles"), ("Jueves", "Jueves"), ("Viernes", "Viernes"), ("Sábado", "Sabado") })
+                {
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="Input.@dia.Item2" id="@dia.Item2" value="true"
+                               @(dia.Item2 switch { "Lunes" => Model.Input.Lunes, "Martes" => Model.Input.Martes, "Miercoles" => Model.Input.Miercoles, "Jueves" => Model.Input.Jueves, "Viernes" => Model.Input.Viernes, _ => Model.Input.Sabado } ? "checked" : "") />
+                        <label class="form-check-label" for="@dia.Item2">@dia.Item1</label>
+                    </div>
+                }
+            </div>
+            <div class="col-12">
+                <button class="btn btn-primary">Guardar asignación</button>
+            </div>
+        </div>
+    </form>
+
+    <h5>Asignaciones del periodo</h5>
+    <table class="table table-striped align-middle">
+        <thead><tr><th>Asignatura</th><th>Sección</th><th>Docente</th><th>Aula</th><th>Horario</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var asignacion in Model.Asignaciones)
+        {
+            var h = asignacion.Horario;
+            <tr>
+                <td>@asignacion.Seccion.Asignatura.Nombre</td>
+                <td>@asignacion.Seccion.CodigoSeccion</td>
+                <td>@asignacion.Docente.Nombre</td>
+                <td>@asignacion.Aula.Codigo</td>
+                <td>@(h is null ? "-" : $"{(h.Lunes ? "L " : "")}{(h.Martes ? "M " : "")}{(h.Miercoles ? "X " : "")}{(h.Jueves ? "J " : "")}{(h.Viernes ? "V " : "")}{(h.Sabado ? "S " : "")} {h.HoraInicio:HH\\:mm}-{h.HoraFin:HH\\:mm}")</td>
+                <td class="text-end">
+                    <a class="btn btn-sm btn-outline-primary" asp-page="/Asignaciones/Index" asp-route-periodoId="@Model.PeriodoId" asp-route-editarId="@asignacion.IdAsignacion">Editar</a>
+                    <form method="post" asp-page-handler="Cancelar" class="d-inline">
+                        <input type="hidden" name="id" value="@asignacion.IdAsignacion" />
+                        <input type="hidden" name="periodoId" value="@Model.PeriodoId" />
+                        <button class="btn btn-sm btn-outline-danger">Cancelar</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}

@@ -1,0 +1,79 @@
+﻿@page
+@model gestion_academica.Pages.Consulta.IndexModel
+@{
+    ViewData["Title"] = "Consultar asignaciones";
+}
+
+<h1 class="mb-4">Consultar asignaciones</h1>
+
+<form method="get" class="card card-body mb-4">
+    <div class="row g-3">
+        <div class="col-md-3">
+            <label asp-for="PeriodoId" class="form-label">Periodo</label>
+            <select asp-for="PeriodoId" class="form-select">
+                <option value="">Todos</option>
+                @foreach (var periodo in Model.Periodos)
+                {
+                    <option value="@periodo.IdPeriodo">@periodo.Nombre</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="AsignaturaId" class="form-label">Asignatura</label>
+            <select asp-for="AsignaturaId" class="form-select">
+                <option value="">Todas</option>
+                @foreach (var asignatura in Model.Asignaturas)
+                {
+                    <option value="@asignatura.IdAsignatura">@asignatura.Nombre</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="DocenteId" class="form-label">Docente</label>
+            <select asp-for="DocenteId" class="form-select">
+                <option value="">Todos</option>
+                @foreach (var docente in Model.Docentes)
+                {
+                    <option value="@docente.IdDocente">@docente.Nombre</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="AulaId" class="form-label">Aula</label>
+            <select asp-for="AulaId" class="form-select">
+                <option value="">Todas</option>
+                @foreach (var aula in Model.Aulas)
+                {
+                    <option value="@aula.IdAula">@aula.Codigo</option>
+                }
+            </select>
+        </div>
+        <div class="col-12">
+            <button class="btn btn-primary">Filtrar</button>
+            <a class="btn btn-outline-secondary" asp-page="/Consulta/Index">Limpiar</a>
+        </div>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr><th>Asignatura</th><th>Sección</th><th>Docente</th><th>Aula</th><th>Horario</th></tr>
+        </thead>
+        <tbody>
+        @foreach (var asignacion in Model.Asignaciones)
+        {
+            var h = asignacion.Horario;
+            <tr>
+                <td>@asignacion.Seccion.Asignatura.Nombre</td>
+                <td>@asignacion.Seccion.CodigoSeccion</td>
+                <td>@asignacion.Docente.Nombre</td>
+                <td>@asignacion.Aula.Codigo</td>
+                <td>
+                    @(h is null ? "-" : $"{(h.Lunes ? "L " : "")}{(h.Martes ? "M " : "")}{(h.Miercoles ? "X " : "")}{(h.Jueves ? "J " : "")}{(h.Viernes ? "V " : "")}{(h.Sabado ? "S " : "")} {h.HoraInicio:HH\:mm}-{h.HoraFin:HH\:mm}")
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

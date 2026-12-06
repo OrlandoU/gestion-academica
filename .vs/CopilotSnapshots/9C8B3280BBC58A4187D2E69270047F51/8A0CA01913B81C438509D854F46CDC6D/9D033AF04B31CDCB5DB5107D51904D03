@@ -1,0 +1,3 @@
+﻿@using gestion_academica
+@using gestion_academica.Models
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers

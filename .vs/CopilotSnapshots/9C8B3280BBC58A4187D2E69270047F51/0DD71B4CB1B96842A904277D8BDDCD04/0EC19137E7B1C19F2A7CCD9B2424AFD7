@@ -1,0 +1,27 @@
+﻿using gestion_academica.Models;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace gestion_academica.Data.Configurations;
+
+public class AsignaturaConfiguration : IEntityTypeConfiguration<Asignatura>
+{
+    public void Configure(EntityTypeBuilder<Asignatura> builder)
+    {
+        builder.ToTable("Asignatura", table => table.HasCheckConstraint("CK_Asignatura_Unidades", "[UnidadesValorativas] > 0"));
+        builder.HasKey(x => x.IdAsignatura);
+
+        builder.Property(x => x.Codigo).HasMaxLength(20).IsUnicode(false).IsRequired();
+        builder.Property(x => x.Nombre).HasMaxLength(150).IsUnicode(false).IsRequired();
+        builder.Property(x => x.Estado).HasDefaultValue(true).IsRequired();
+
+        builder.HasIndex(x => new { x.IdCarrera, x.Codigo }).IsUnique()
+            .HasDatabaseName("UQ_Asignatura_Carrera_Codigo");
+
+        builder.HasOne(x => x.Carrera)
+            .WithMany(x => x.Asignaturas)
+            .HasForeignKey(x => x.IdCarrera)
+            .HasConstraintName("FK_Asignatura_Carrera")
+            .OnDelete(DeleteBehavior.Restrict);
+    }
+}

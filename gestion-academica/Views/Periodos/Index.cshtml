@@ -1,0 +1,67 @@
+@model gestion_academica.ViewModels.PeriodosViewModel
+@{
+    ViewData["Title"] = "Periodos académicos";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Periodos académicos</h1>
+</div>
+
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<form asp-controller="Periodos" asp-action="Guardar" method="post" class="card card-body mb-4">
+    <h5>@(Model.Form.IdPeriodo == 0 ? "Nuevo periodo" : "Editar periodo")</h5>
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Form.IdPeriodo" />
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label asp-for="Form.Nombre" class="form-label">Nombre</label>
+            <input asp-for="Form.Nombre" class="form-control" required maxlength="100" />
+        </div>
+        <div class="col-md-3">
+            <label asp-for="Form.FechaInicio" class="form-label">Fecha de inicio</label>
+            <input asp-for="Form.FechaInicio" type="date" class="form-control" required />
+        </div>
+        <div class="col-md-3">
+            <label asp-for="Form.FechaFin" class="form-label">Fecha de finalización</label>
+            <input asp-for="Form.FechaFin" type="date" class="form-control" required />
+        </div>
+        <div class="col-md-2 d-flex align-items-end">
+            <button class="btn btn-primary w-100">Guardar</button>
+        </div>
+    </div>
+</form>
+
+<table class="table table-striped align-middle">
+    <thead><tr><th>Nombre</th><th>Inicio</th><th>Fin</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var periodo in Model.Periodos)
+    {
+        <tr>
+            <td>@periodo.Nombre</td>
+            <td>@periodo.FechaInicio.ToString("dd/MM/yyyy")</td>
+            <td>@periodo.FechaFin.ToString("dd/MM/yyyy")</td>
+            <td>@periodo.Estado</td>
+            <td class="text-end">
+                <a class="btn btn-sm btn-outline-secondary" asp-action="Index" asp-route-editarId="@periodo.IdPeriodo">Editar</a>
+                <a class="btn btn-sm btn-outline-primary" asp-controller="Secciones" asp-action="Index" asp-route-periodoId="@periodo.IdPeriodo">Secciones</a>
+                <a class="btn btn-sm btn-outline-secondary" asp-controller="Asignaciones" asp-action="Index" asp-route-periodoId="@periodo.IdPeriodo">Asignar</a>
+                <form asp-action="Estado" method="post" class="d-inline">
+                    <input type="hidden" name="id" value="@periodo.IdPeriodo" />
+                    @if (periodo.Estado == "Planificacion")
+                    {
+                        <button class="btn btn-sm btn-success" name="estado" value="Activo">Activar</button>
+                    }
+                    else if (periodo.Estado == "Activo")
+                    {
+                        <button class="btn btn-sm btn-warning" name="estado" value="Finalizado">Finalizar</button>
+                    }
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

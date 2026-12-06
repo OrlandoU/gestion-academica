@@ -1,0 +1,182 @@
+﻿using gestion_academica.Data;
+using gestion_academica.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
+
+namespace gestion_academica.Pages.Asignaciones;
+
+public class IndexModel(AcademicaDbContext db) : PageModel
+{
+    public IList<PeriodoAcademico> Periodos { get; private set; } = [];
+    public IList<Seccion> Secciones { get; private set; } = [];
+    public IList<Docente> Docentes { get; private set; } = [];
+    public IList<Aula> Aulas { get; private set; } = [];
+    public IList<AsignacionAcademica> Asignaciones { get; private set; } = [];
+    public PeriodoAcademico? PeriodoSeleccionado => Periodos.FirstOrDefault(x => x.IdPeriodo == PeriodoId);
+
+    [BindProperty(SupportsGet = true)]
+    public int? PeriodoId { get; set; }
+
+    [BindProperty]
+    public AsignacionInput Input { get; set; } = new();
+
+    public async Task OnGetAsync(int? editarId)
+    {
+        await CargarDatos();
+
+        if (editarId is not null)
+        {
+            var asignacion = Asignaciones.FirstOrDefault(x => x.IdAsignacion == editarId);
+            if (asignacion is not null)
+            {
+                Input = new AsignacionInput
+                {
+                    IdAsignacion = asignacion.IdAsignacion,
+                    IdSeccion = asignacion.IdSeccion,
+                    IdDocente = asignacion.IdDocente,
+                    IdAula = asignacion.IdAula,
+                    HoraInicio = asignacion.Horario?.HoraInicio ?? new TimeOnly(8, 0),
+                    HoraFin = asignacion.Horario?.HoraFin ?? new TimeOnly(10, 0),
+                    Lunes = asignacion.Horario?.Lunes ?? false,
+                    Martes = asignacion.Horario?.Martes ?? false,
+                    Miercoles = asignacion.Horario?.Miercoles ?? false,
+                    Jueves = asignacion.Horario?.Jueves ?? false,
+                    Viernes = asignacion.Horario?.Viernes ?? false,
+                    Sabado = asignacion.Horario?.Sabado ?? false
+                };
+            }
+        }
+    }
+
+    public async Task<IActionResult> OnPostGuardarAsync()
+    {
+        if (PeriodoId is null) return BadRequest();
+        if (Input.HoraFin <= Input.HoraInicio)
+            ModelState.AddModelError(string.Empty, "La hora final debe ser posterior a la hora inicial.");
+        if (!Input.TieneDia)
+            ModelState.AddModelError(string.Empty, "Seleccione al menos un día.");
+
+        var seccion = await db.Secciones
+            .Include(x => x.AsignacionesAcademicas)
+            .FirstOrDefaultAsync(x => x.IdSeccion == Input.IdSeccion && x.IdPeriodo == PeriodoId);
+
+        if (seccion is null)
+            ModelState.AddModelError(string.Empty, "La sección seleccionada no pertenece al periodo.");
+        else if (Input.IdAsignacion == 0 && seccion.AsignacionesAcademicas.Any(x => x.Estado == "Asignada"))
+            ModelState.AddModelError(string.Empty, "La sección ya tiene una asignación activa.");
+
+        if (ModelState.IsValid && await ExisteConflicto())
+            ModelState.AddModelError(string.Empty, "Existe un conflicto de horario con el docente o el aula seleccionados.");
+
+        if (!ModelState.IsValid)
+        {
+            await CargarDatos();
+            return Page();
+        }
+
+        var asignacion = Input.IdAsignacion == 0
+            ? new AsignacionAcademica()
+            : await db.AsignacionesAcademicas.FindAsync(Input.IdAsignacion);
+
+        if (asignacion is null) return NotFound();
+
+        asignacion.IdSeccion = Input.IdSeccion;
+        asignacion.IdDocente = Input.IdDocente;
+        asignacion.IdAula = Input.IdAula;
+        asignacion.Estado = "Asignada";
+
+        if (Input.IdAsignacion == 0)
+            db.AsignacionesAcademicas.Add(asignacion);
+
+        await db.SaveChangesAsync();
+
+        var horario = await db.Horarios.SingleOrDefaultAsync(x => x.IdAsignacion == asignacion.IdAsignacion);
+        horario ??= new Horario { IdAsignacion = asignacion.IdAsignacion };
+        horario.HoraInicio = Input.HoraInicio;
+        horario.HoraFin = Input.HoraFin;
+        horario.Lunes = Input.Lunes;
+        horario.Martes = Input.Martes;
+        horario.Miercoles = Input.Miercoles;
+        horario.Jueves = Input.Jueves;
+        horario.Viernes = Input.Viernes;
+        horario.Sabado = Input.Sabado;
+
+        if (horario.IdHorario == 0)
+            db.Horarios.Add(horario);
+
+        await db.SaveChangesAsync();
+        return RedirectToPage(new { periodoId = PeriodoId });
+    }
+
+    public async Task<IActionResult> OnPostCancelarAsync(int id, int periodoId)
+    {
+        var asignacion = await db.AsignacionesAcademicas.FindAsync(id);
+        if (asignacion is null) return NotFound();
+
+        asignacion.Estado = "Cancelada";
+        await db.SaveChangesAsync();
+        return RedirectToPage(new { periodoId });
+    }
+
+    private async Task<bool> ExisteConflicto()
+    {
+        var asignaciones = await db.AsignacionesAcademicas
+            .Include(x => x.Horario)
+            .Where(x => x.Estado == "Asignada"
+                && x.IdAsignacion != Input.IdAsignacion
+                && (x.IdDocente == Input.IdDocente || x.IdAula == Input.IdAula))
+            .ToListAsync();
+
+        return asignaciones.Any(x => x.Horario is not null
+            && HayDiaCompartido(x.Horario)
+            && Input.HoraInicio < x.Horario.HoraFin
+            && Input.HoraFin > x.Horario.HoraInicio);
+    }
+
+    private bool HayDiaCompartido(Horario horario) =>
+        (Input.Lunes && horario.Lunes) ||
+        (Input.Martes && horario.Martes) ||
+        (Input.Miercoles && horario.Miercoles) ||
+        (Input.Jueves && horario.Jueves) ||
+        (Input.Viernes && horario.Viernes) ||
+        (Input.Sabado && horario.Sabado);
+
+    private async Task CargarDatos()
+    {
+        Periodos = await db.PeriodosAcademicos.AsNoTracking().OrderByDescending(x => x.FechaInicio).ToListAsync();
+        PeriodoId ??= Periodos.FirstOrDefault()?.IdPeriodo;
+        Secciones = PeriodoId is null
+            ? []
+            : await db.Secciones.AsNoTracking().Include(x => x.Asignatura)
+                .Where(x => x.IdPeriodo == PeriodoId).OrderBy(x => x.Asignatura.Nombre).ThenBy(x => x.CodigoSeccion).ToListAsync();
+        Docentes = await db.Docentes.AsNoTracking().Where(x => x.Estado).OrderBy(x => x.Nombre).ToListAsync();
+        Aulas = await db.Aulas.AsNoTracking().Where(x => x.Estado).OrderBy(x => x.Codigo).ToListAsync();
+        Asignaciones = PeriodoId is null
+            ? []
+            : await db.AsignacionesAcademicas.AsNoTracking()
+                .Include(x => x.Seccion).ThenInclude(x => x.Asignatura)
+                .Include(x => x.Docente)
+                .Include(x => x.Aula)
+                .Include(x => x.Horario)
+                .Where(x => x.Seccion.IdPeriodo == PeriodoId && x.Estado == "Asignada")
+                .OrderBy(x => x.Seccion.Asignatura.Nombre).ThenBy(x => x.Seccion.CodigoSeccion).ToListAsync();
+    }
+
+    public class AsignacionInput
+    {
+        public int IdAsignacion { get; set; }
+        public int IdSeccion { get; set; }
+        public int IdDocente { get; set; }
+        public int IdAula { get; set; }
+        public TimeOnly HoraInicio { get; set; } = new(8, 0);
+        public TimeOnly HoraFin { get; set; } = new(10, 0);
+        public bool Lunes { get; set; }
+        public bool Martes { get; set; }
+        public bool Miercoles { get; set; }
+        public bool Jueves { get; set; }
+        public bool Viernes { get; set; }
+        public bool Sabado { get; set; }
+        public bool TieneDia => Lunes || Martes || Miercoles || Jueves || Viernes || Sabado;
+    }
+}
