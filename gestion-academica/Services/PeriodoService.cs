@@ -24,7 +24,14 @@ public class PeriodoService(AcademicaDbContext db) : IPeriodoService
             form.FechaFin = periodo.FechaFin;
         }
 
-        return new PeriodosViewModel { Periodos = periodos, Form = form };
+        var periodoActivo = periodos
+            .Where(x => x.Estado == "Activo")
+            .OrderByDescending(x => x.FechaInicio)
+            .ThenByDescending(x => x.IdPeriodo)
+            .FirstOrDefault();
+        var dashboard = periodoActivo is null ? null : await GetDashboardAsync(periodoActivo);
+
+        return new PeriodosViewModel { Periodos = periodos, Form = form, Dashboard = dashboard };
     }
 
     public async Task<ServiceResult> SaveAsync(PeriodoForm form)
@@ -62,5 +69,64 @@ public class PeriodoService(AcademicaDbContext db) : IPeriodoService
         periodo.Estado = estado;
         await db.SaveChangesAsync();
         return ServiceResult.Ok();
+    }
+
+    private async Task<PeriodoDashboardViewModel> GetDashboardAsync(PeriodoAcademico periodo)
+    {
+        var secciones = await db.Secciones
+            .AsNoTracking()
+            .Where(x => x.IdPeriodo == periodo.IdPeriodo)
+            .Select(x => new
+            {
+                TieneAsignacion = x.AsignacionesAcademicas.Any(a => a.Estado == "Asignada")
+            })
+            .ToListAsync();
+
+        var asignacionesPorAula = await db.AsignacionesAcademicas
+            .AsNoTracking()
+            .Where(x => x.Estado == "Asignada" && x.Seccion.IdPeriodo == periodo.IdPeriodo)
+            .GroupBy(x => x.IdAula)
+            .Select(x => new { IdAula = x.Key, Cantidad = x.Count() })
+            .ToDictionaryAsync(x => x.IdAula, x => x.Cantidad);
+
+        var aulas = await db.Aulas
+            .AsNoTracking()
+            .Where(x => x.Estado)
+            .OrderBy(x => x.Codigo)
+            .Select(x => new
+            {
+                x.IdAula,
+                x.Codigo,
+                x.Nombre,
+                x.Tipo,
+                x.Capacidad
+            })
+            .ToListAsync();
+        var usoAulas = aulas
+            .Select(x => new AulaUsoViewModel
+            {
+                Codigo = x.Codigo,
+                Nombre = x.Nombre,
+                Tipo = x.Tipo,
+                Capacidad = x.Capacidad,
+                Asignaciones = asignacionesPorAula.GetValueOrDefault(x.IdAula)
+            })
+            .OrderByDescending(x => x.Asignaciones)
+            .ThenBy(x => x.Codigo)
+            .ToList();
+
+        return new PeriodoDashboardViewModel
+        {
+            IdPeriodo = periodo.IdPeriodo,
+            Nombre = periodo.Nombre,
+            FechaInicio = periodo.FechaInicio,
+            FechaFin = periodo.FechaFin,
+            TotalSecciones = secciones.Count,
+            SeccionesPendientes = secciones.Count(x => !x.TieneAsignacion),
+            AsignacionesRealizadas = asignacionesPorAula.Values.Sum(),
+            AulasUtilizadas = usoAulas.Count(x => x.Asignaciones > 0),
+            TotalAulas = usoAulas.Count,
+            UsoAulas = usoAulas
+        };
     }
 }

@@ -1,0 +1,11 @@
+SET XACT_ABORT ON;
+
+BEGIN TRANSACTION;
+
+UPDATE dbo.Aula
+SET Capacidad = 45
+WHERE Capacidad IS NULL OR Capacidad <> 45;
+
+SELECT @@ROWCOUNT AS AulasActualizadas;
+
+COMMIT TRANSACTION;

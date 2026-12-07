@@ -3,15 +3,18 @@
     ViewData["Title"] = "Consultar asignaciones";
 }
 
-<h1 class="mb-4">Consultar asignaciones</h1>
+<div class="mb-4">
+    <h1 class="mb-1">Consultar asignaciones</h1>
+    <p class="text-muted mb-0">Combina filtros para encontrar horarios por periodo, asignatura, docente o aula.</p>
+</div>
 
-<form asp-action="Index" method="get" class="card card-body mb-4">
+<form asp-action="Index" method="get" class="card card-body mb-4" aria-label="Filtrar asignaciones">
     <div class="row g-3">
-        <div class="col-md-3"><label asp-for="PeriodoId" class="form-label">Periodo</label><select asp-for="PeriodoId" asp-items="@(new SelectList(Model.Periodos, "IdPeriodo", "Nombre"))" class="form-select"><option value="">Todos</option></select></div>
-        <div class="col-md-3"><label asp-for="AsignaturaId" class="form-label">Asignatura</label><select asp-for="AsignaturaId" asp-items="@(new SelectList(Model.Asignaturas, "IdAsignatura", "Nombre"))" class="form-select"><option value="">Todas</option></select></div>
-        <div class="col-md-3"><label asp-for="DocenteId" class="form-label">Docente</label><select asp-for="DocenteId" asp-items="@(new SelectList(Model.Docentes, "IdDocente", "Nombre"))" class="form-select"><option value="">Todos</option></select></div>
-        <div class="col-md-3"><label asp-for="AulaId" class="form-label">Aula</label><select asp-for="AulaId" asp-items="@(new SelectList(Model.Aulas, "IdAula", "Codigo"))" class="form-select"><option value="">Todas</option></select></div>
-        <div class="col-12"><button class="btn btn-primary">Filtrar</button><a class="btn btn-outline-secondary ms-2" asp-action="Index">Limpiar</a></div>
+        <div class="col-md-6 col-xl-3"><label asp-for="PeriodoId" class="form-label">Periodo</label><select asp-for="PeriodoId" asp-items="@(new SelectList(Model.Periodos, "IdPeriodo", "Nombre"))" class="form-select"><option value="">Todos los periodos</option></select></div>
+        <div class="col-md-6 col-xl-3"><label asp-for="AsignaturaId" class="form-label">Asignatura</label><select asp-for="AsignaturaId" asp-items="@(new SelectList(Model.Asignaturas, "IdAsignatura", "Nombre"))" class="form-select"><option value="">Todas las asignaturas</option></select></div>
+        <div class="col-md-6 col-xl-3"><label asp-for="DocenteId" class="form-label">Docente</label><select asp-for="DocenteId" asp-items="@(new SelectList(Model.Docentes, "IdDocente", "Nombre"))" class="form-select"><option value="">Todos los docentes</option></select></div>
+        <div class="col-md-6 col-xl-3"><label asp-for="AulaId" class="form-label">Aula</label><select asp-for="AulaId" asp-items="@(new SelectList(Model.Aulas, "IdAula", "Codigo"))" class="form-select"><option value="">Todas las aulas</option></select></div>
+        <div class="col-12"><div class="form-actions"><button class="btn btn-primary">Aplicar filtros</button><a class="btn btn-outline-secondary" asp-action="Index">Limpiar filtros</a></div></div>
     </div>
 </form>
 

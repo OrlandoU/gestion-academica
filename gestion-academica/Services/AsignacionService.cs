@@ -85,6 +85,13 @@ public class AsignacionService(AcademicaDbContext db) : IAsignacionService
             .FirstOrDefaultAsync(x => x.IdSeccion == form.IdSeccion && x.IdPeriodo == periodoId);
         if (seccion is null) return ServiceResult.Fail("La sección no pertenece al periodo seleccionado.");
 
+        var aula = await db.Aulas
+            .AsNoTracking()
+            .FirstOrDefaultAsync(x => x.IdAula == form.IdAula && x.Estado);
+        if (aula is null) return ServiceResult.Fail("El aula no existe o está inactiva.");
+        if (seccion.Cupo > aula.Capacidad)
+            return ServiceResult.Fail($"El cupo de la sección ({seccion.Cupo}) supera la capacidad del aula ({aula.Capacidad}). Seleccione un aula con capacidad suficiente.");
+
         var codigoDuplicado = await db.Secciones.AnyAsync(x =>
             x.IdSeccion != seccion.IdSeccion &&
             x.IdAsignatura == seccion.IdAsignatura &&

@@ -18,7 +18,7 @@ public class AsignacionesController(IAsignacionService service) : Controller
         if (!result.Success)
         {
             ModelState.AddModelError(string.Empty, result.Error!);
-            var model = await service.GetAsync(periodoId);
+            var model = await service.GetAsync(periodoId, form.IdAsignacion == 0 ? null : form.IdAsignacion);
             model.Form = form;
             return View("Index", model);
         }

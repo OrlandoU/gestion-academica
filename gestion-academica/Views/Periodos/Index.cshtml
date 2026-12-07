@@ -4,7 +4,10 @@
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h1>Periodos académicos</h1>
+    <div>
+        <h1 class="mb-1">Periodos académicos</h1>
+        <p class="text-muted mb-0">Organiza las fechas y etapas del calendario académico.</p>
+    </div>
 </div>
 
 @if (TempData["Error"] is string error)
@@ -12,25 +15,100 @@
     <div class="alert alert-danger">@error</div>
 }
 
+@if (Model.Dashboard is { } dashboard)
+{
+    <section class="card card-body period-dashboard mb-4" aria-labelledby="dashboardTitle">
+        <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 mb-4">
+            <div>
+                <h2 id="dashboardTitle" class="h4 mb-1">Resumen del periodo activo</h2>
+                <p class="text-muted mb-0">
+                    @dashboard.Nombre · @dashboard.FechaInicio.ToString("dd/MM/yyyy") – @dashboard.FechaFin.ToString("dd/MM/yyyy")
+                    <span class="badge text-bg-success ms-1">Activo</span>
+                </p>
+            </div>
+            <div class="form-actions mt-0">
+                <a class="btn btn-primary" asp-controller="Asignaciones" asp-action="Index" asp-route-periodoId="@dashboard.IdPeriodo">Gestionar asignaciones</a>
+                <a class="btn btn-outline-primary" asp-controller="Consulta" asp-action="Index" asp-route-periodoId="@dashboard.IdPeriodo">Ver horario</a>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-6 col-lg-4 col-xl-2">
+                <div class="dashboard-stat card h-100"><div class="card-body"><span>Secciones</span><strong>@dashboard.TotalSecciones</strong><small>En el periodo</small></div></div>
+            </div>
+            <div class="col-6 col-lg-4 col-xl-2">
+                <div class="dashboard-stat card h-100 @(dashboard.SeccionesPendientes > 0 ? "dashboard-stat-warning" : "")"><div class="card-body"><span>Pendientes</span><strong>@dashboard.SeccionesPendientes</strong><small>Sin asignación</small></div></div>
+            </div>
+            <div class="col-6 col-lg-4 col-xl-2">
+                <div class="dashboard-stat card h-100"><div class="card-body"><span>Asignaciones</span><strong>@dashboard.AsignacionesRealizadas</strong><small>Activas</small></div></div>
+            </div>
+            <div class="col-6 col-lg-4 col-xl-2">
+                <div class="dashboard-stat card h-100"><div class="card-body"><span>Aulas en uso</span><strong>@dashboard.AulasUtilizadas / @dashboard.TotalAulas</strong><small>Aulas activas</small></div></div>
+            </div>
+        </div>
+
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-2 mb-2">
+            <div>
+                <h3 class="h5 mb-1">Uso de aulas</h3>
+                <p class="form-text mb-0">Asignaciones activas y capacidad registrada por aula.</p>
+            </div>
+            <small class="text-muted">La capacidad no representa matrícula de estudiantes.</small>
+        </div>
+
+        @if (dashboard.UsoAulas.Count > 0)
+        {
+            <div class="table-responsive">
+                <table class="table table-striped align-middle mb-0">
+                    <thead><tr><th>Aula</th><th>Tipo</th><th>Capacidad</th><th>Asignaciones</th><th>Estado</th></tr></thead>
+                    <tbody>
+                    @foreach (var aula in dashboard.UsoAulas)
+                    {
+                        <tr>
+                            <td><strong>@aula.Codigo</strong><span class="d-block small text-muted">@aula.Nombre</span></td>
+                            <td>@(aula.Tipo ?? "—")</td>
+                            <td>@aula.Capacidad plazas</td>
+                            <td>@aula.Asignaciones</td>
+                            <td><span class="badge @(aula.Asignaciones > 0 ? "text-bg-primary" : "text-bg-light")">@(aula.Asignaciones > 0 ? "Con asignaciones" : "Sin asignaciones")</span></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p class="text-muted mb-0">No hay aulas activas registradas.</p>
+        }
+    </section>
+}
+else
+{
+    <div class="alert alert-info" role="status">No hay un periodo activo. Activa un periodo para ver su resumen y uso de aulas.</div>
+}
+
 <form asp-controller="Periodos" asp-action="Guardar" method="post" class="card card-body mb-4">
     <h5>@(Model.Form.IdPeriodo == 0 ? "Nuevo periodo" : "Editar periodo")</h5>
+    <p class="form-text mb-3">Los campos marcados con * son obligatorios. Completa el nombre y el intervalo de fechas.</p>
     <div asp-validation-summary="ModelOnly" class="text-danger"></div>
     <input type="hidden" asp-for="Form.IdPeriodo" />
     <div class="row g-3">
         <div class="col-md-4">
-            <label asp-for="Form.Nombre" class="form-label">Nombre</label>
+            <label asp-for="Form.Nombre" class="form-label required">Nombre</label>
             <input asp-for="Form.Nombre" class="form-control" required maxlength="100" />
+            <span asp-validation-for="Form.Nombre" class="text-danger"></span>
         </div>
-        <div class="col-md-3">
-            <label asp-for="Form.FechaInicio" class="form-label">Fecha de inicio</label>
+        <div class="col-md-4">
+            <label asp-for="Form.FechaInicio" class="form-label required">Fecha de inicio</label>
             <input asp-for="Form.FechaInicio" type="date" class="form-control" required />
+            <span asp-validation-for="Form.FechaInicio" class="text-danger"></span>
         </div>
-        <div class="col-md-3">
-            <label asp-for="Form.FechaFin" class="form-label">Fecha de finalización</label>
+        <div class="col-md-4">
+            <label asp-for="Form.FechaFin" class="form-label required">Fecha de finalización</label>
             <input asp-for="Form.FechaFin" type="date" class="form-control" required />
+            <span asp-validation-for="Form.FechaFin" class="text-danger"></span>
         </div>
-        <div class="col-md-2 d-flex align-items-end">
-            <button class="btn btn-primary w-100">Guardar</button>
+        <div class="col-12">
+            <div class="form-actions"><button class="btn btn-primary">Guardar periodo</button></div>
         </div>
     </div>
 </form>

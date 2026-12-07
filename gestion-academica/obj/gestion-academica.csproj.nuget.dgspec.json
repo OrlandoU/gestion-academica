@@ -1,24 +1,23 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Repos\\gestion-academica\\gestion-academica\\gestion-academica.csproj": {}
+    "C:\\Users\\orlan\\OneDrive\\Documentos\\Repos\\gestion-academica\\gestion-academica\\gestion-academica.csproj": {}
   },
   "projects": {
-    "C:\\Repos\\gestion-academica\\gestion-academica\\gestion-academica.csproj": {
+    "C:\\Users\\orlan\\OneDrive\\Documentos\\Repos\\gestion-academica\\gestion-academica\\gestion-academica.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Repos\\gestion-academica\\gestion-academica\\gestion-academica.csproj",
+        "projectUniqueName": "C:\\Users\\orlan\\OneDrive\\Documentos\\Repos\\gestion-academica\\gestion-academica\\gestion-academica.csproj",
         "projectName": "gestion-academica",
-        "projectPath": "C:\\Repos\\gestion-academica\\gestion-academica\\gestion-academica.csproj",
-        "packagesPath": "C:\\Users\\oumanzor\\.nuget\\packages\\",
-        "outputPath": "C:\\Repos\\gestion-academica\\gestion-academica\\obj\\",
+        "projectPath": "C:\\Users\\orlan\\OneDrive\\Documentos\\Repos\\gestion-academica\\gestion-academica\\gestion-academica.csproj",
+        "packagesPath": "C:\\Users\\orlan\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\orlan\\OneDrive\\Documentos\\Repos\\gestion-academica\\gestion-academica\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
         ],
         "configFilePaths": [
-          "C:\\Users\\oumanzor\\AppData\\Roaming\\NuGet\\NuGet.Config",
-          "C:\\Program Files (x86)\\NuGet\\Config\\DevExpress 18.2.config",
+          "C:\\Users\\orlan\\AppData\\Roaming\\NuGet\\NuGet.Config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
           "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
         ],
@@ -26,9 +25,7 @@
           "net10.0"
         ],
         "sources": {
-          "C:\\Program Files (x86)\\DevExpress 18.2\\Components\\System\\Components\\Packages": {},
           "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
-          "http://sertfs.grupofarsiman.com/FarsimanPackages/nuget": {},
           "https://api.nuget.org/v3/index.json": {}
         },
         "frameworks": {
@@ -79,7 +76,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.400/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.401/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.AspNetCore": "(,10.0.32767]",
             "Microsoft.AspNetCore.Antiforgery": "(,10.0.32767]",
